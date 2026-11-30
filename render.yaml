@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: mi-negocio-en-django
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: bash build.sh
+    startCommand: python manage.py migrate --noinput && gunicorn negocio.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
