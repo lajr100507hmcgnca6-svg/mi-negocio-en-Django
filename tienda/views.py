@@ -132,7 +132,7 @@ def eliminar_cliente(request, pk):
     return render(request, 'tienda/clientes/eliminar.html', {'cliente': cliente})
 
 from django.contrib.auth.decorators import login_required 
-from django.db.models import Count, Sum 
+from django.db.models import Count, F, Sum
 @login_required 
 def dashboard(request): 
  total_categorias = Categoria.objects.count() 
@@ -142,8 +142,8 @@ def dashboard(request):
  productos_sin_stock = Producto.objects.filter(stock=0).count() 
  # Valor total del inventario 
  valor_inventario = Producto.objects.aggregate(
- total=Sum('precio') 
- )['total'] or 0 
+ total=Sum(F('precio') * F('stock'))
+ )['total'] or 0
  # Últimos 5 productos creados 
  ultimos_productos = Producto.objects.order_by('-id')[:5] 
  # Productos por categoría 
